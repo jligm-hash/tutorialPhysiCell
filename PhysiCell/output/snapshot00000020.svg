@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with PhysiCell (http://PhysiCell.MathCancer.org/) -->
+<svg 
+ xmlns:dc="http://purl.org/dc/elements/1.1/" 
+ xmlns:cc="http://creativecommons.org/ns#" 
+ xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" 
+ xmlns:svg="http://www.w3.org/2000/svg" 
+ xmlns="http://www.w3.org/2000/svg" 
+ version="1.1" 
+ width="1000" 
+ height="1070" 
+ id="svg2">
+  <rect x="0" y="0" width="1000" height="1070" stroke-width="2" stroke="white" fill="white"/>
+  <text x="12.5" y="30"
+   font-family="Arial" font-size="25" fill="black" >
+   Current time: 0 days, 20 hours, and 0.00 minutes, z = 0.00 &#956;m
+  </text>
+  <text x="12.5" y="57.5"
+   font-family="Arial" font-size="23.75" fill="black" >
+   10 agents
+  </text>
+ <g id="tissue" 
+    transform="translate(0,1070) scale(1,-1)">
+  <g id="ECM">
+  </g>
+  <g id="cells">
+   <g id="cell0" type="default" dead="false" >
+  <circle cx="163.148" cy="991.641" r="8.38206" stroke-width="0.5" stroke="black" fill="grey"/>
+  <circle cx="163.148" cy="991.641" r="5.04069" stroke-width="0.5" stroke="grey" fill="grey"/>
+   </g>
+   <g id="cell1" type="default" dead="false" >
+  <circle cx="602.82" cy="539.339" r="8.4009" stroke-width="0.5" stroke="black" fill="grey"/>
+  <circle cx="602.82" cy="539.339" r="5.04788" stroke-width="0.5" stroke="grey" fill="grey"/>
+   </g>
+   <g id="cell2" type="default" dead="false" >
+  <circle cx="636.759" cy="419.652" r="10.1451" stroke-width="0.5" stroke="black" fill="grey"/>
+  <circle cx="636.759" cy="419.652" r="6.14625" stroke-width="0.5" stroke="grey" fill="grey"/>
+   </g>
+   <g id="cell3" type="default" dead="false" >
+  <circle cx="907.968" cy="429.436" r="8.403" stroke-width="0.5" stroke="black" fill="grey"/>
+  <circle cx="907.968" cy="429.436" r="5.04863" stroke-width="0.5" stroke="grey" fill="grey"/>
+   </g>
+   <g id="cell4" type="default" dead="false" >
+  <circle cx="932.957" cy="339.651" r="8.39618" stroke-width="0.5" stroke="black" fill="grey"/>
+  <circle cx="932.957" cy="339.651" r="5.04616" stroke-width="0.5" stroke="grey" fill="grey"/>
+   </g>
+   <g id="cell6" type="default" dead="false" >
+  <circle cx="622.284" cy="430.496" r="8.92121" stroke-width="0.5" stroke="black" fill="grey"/>
+  <circle cx="622.284" cy="430.496" r="5.41377" stroke-width="0.5" stroke="grey" fill="grey"/>
+   </g>
+   <g id="cell7" type="default" dead="false" >
+  <circle cx="903.643" cy="413.118" r="9.36905" stroke-width="0.5" stroke="black" fill="grey"/>
+  <circle cx="903.643" cy="413.118" r="5.69692" stroke-width="0.5" stroke="grey" fill="grey"/>
+   </g>
+   <g id="cell8" type="default" dead="true" >
+  <circle cx="589.488" cy="546.714" r="3.19162" stroke-width="0.5" stroke="black" fill="black"/>
+  <circle cx="589.488" cy="546.714" r="2.55057" stroke-width="0.5" stroke="black" fill="black"/>
+   </g>
+   <g id="cell9" type="default" dead="false" >
+  <circle cx="925.429" cy="353.76" r="8.39618" stroke-width="0.5" stroke="black" fill="grey"/>
+  <circle cx="925.429" cy="353.76" r="5.04616" stroke-width="0.5" stroke="grey" fill="grey"/>
+   </g>
+   <g id="cell10" type="default" dead="false" >
+  <circle cx="154.083" cy="978.51" r="8.38206" stroke-width="0.5" stroke="black" fill="grey"/>
+  <circle cx="154.083" cy="978.51" r="5.04069" stroke-width="0.5" stroke="grey" fill="grey"/>
+   </g>
+  </g>
+ </g>
+  <rect x="775" y="1035" width="200" height="10" stroke-width="2" stroke="rgb(255,255,255)" fill="rgb(0,0,0)"/>
+  <text x="781.25" y="1028.75"
+   font-family="Arial" font-size="25" fill="black" >
+   200 &#956;m
+  </text>
+  <text x="25" y="1045"
+   font-family="Arial" font-size="18.75" fill="black" >
+   0 days, 0 hours, 0 minutes, and 25.6623 seconds
+  </text>
+  <rect x="0" y="70" width="1000" height="1000" stroke-width="2" stroke="rgb(0,0,0)" fill="none"/>
+  <rect x="1025" y="70" width="25" height="975" stroke-width="2" stroke="black" fill="none"/>
+</svg>

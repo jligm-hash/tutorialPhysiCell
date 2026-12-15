@@ -1,0 +1,71 @@
+site_name: PhysiCell Tutorial
+site_description: Install PhysiCell 1.14.2 and produce a first growth curve — for humans and AI agents.
+site_url: https://jligm-hash.github.io/tutorialPhysiCell/
+repo_url: https://github.com/MathCancer/PhysiCell
+repo_name: MathCancer/PhysiCell
+edit_uri: ""
+copyright: >
+  PhysiCell is © Paul Macklin and the PhysiCell Project, BSD 3-Clause.
+  See <a href="credits/">Citations &amp; licences</a>.
+
+theme:
+  name: material
+  language: en
+  features:
+    - content.code.copy
+    - content.tabs.link
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - search.suggest
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  icon:
+    repo: fontawesome/brands/github
+
+nav:
+  - Home: index.md
+  - 1. Install PhysiCell: install.md
+  - 2. Build and run: run.md
+  - 3. Growth curve: growth-curve.md
+  - For AI agents: for-ai.md
+  - Citations & licences: credits.md
+
+hooks:
+  - hooks.py
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/copy-ai.js

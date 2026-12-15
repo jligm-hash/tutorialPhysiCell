@@ -1,0 +1,20 @@
+/* "Copy page for AI" button, injected under each page title */
+.copy-ai {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 1rem;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--md-primary-fg-color);
+  border: 1px solid var(--md-primary-fg-color);
+  border-radius: 0.2rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+.copy-ai:hover,
+.copy-ai:focus-visible {
+  background: var(--md-primary-fg-color);
+  color: var(--md-primary-bg-color);
+}

@@ -1,0 +1,394 @@
+# PhysiCell Tutorial — full text
+
+> Install PhysiCell 1.14.2 from the official GitHub release and reproduce a first growth curve with the default settings. Every step is copyable; commands were verified on macOS x86_64 with Homebrew GCC 15.2.0, Linux instructions mirror the workshop setup guide.
+
+---
+
+# PhysiCell Tutorial: install and first growth curve
+
+This tutorial takes you from a clean machine to a **first PhysiCell growth curve** using
+the official **PhysiCell 1.14.2** release — with the default settings and no configuration
+changes.
+
+It is written for two kinds of readers:
+
+- **Humans** — follow the three steps in order. Every code block has a copy button.
+- **AI agents** — every page can be copied as raw Markdown with the *Copy page for AI*
+  button below the title, and the whole tutorial is published as plain text at
+  [`llms-full.txt`](llms-full.txt). See [For AI agents](for-ai.md).
+
+## What you will do
+
+| Step | Page | Outcome |
+| --- | --- | --- |
+| 1 | [Install PhysiCell](install.md) | Release 1.14.2 unpacked, GNU C++ compiler ready |
+| 2 | [Build and run](run.md) | `./project` simulates 5 days → 291 cells |
+| 3 | [Plot the growth curve](growth-curve.md) | `growth-curve.png` drawn from `output/` |
+
+## Before you start
+
+- macOS, Linux, or Windows with WSL2, a terminal, and about 1 GB of free disk space
+- Python 3.9+ for step 3
+- 10–20 minutes; the reference simulation takes about 2.5 minutes on 20 cores
+
+!!! note "No settings to change"
+    This tutorial deliberately uses the stock `template` project and its default
+    `config/PhysiCell_settings.xml` (7200 simulated minutes, snapshots every 60 minutes).
+    No file is edited by hand.
+
+## Acknowledgements
+
+PhysiCell is developed by Paul Macklin and the PhysiCell Project and is released under
+the BSD 3-Clause License. Citations and licence texts for every upstream project and tool
+used here are listed in [Citations & licences](credits.md).
+
+---
+
+# 1. Install PhysiCell
+
+## Download the release
+
+PhysiCell is distributed as a source archive on GitHub. These commands fetch **version
+1.14.2** and unpack it next to your other source code:
+
+```bash
+mkdir -p ~/src && cd ~/src
+curl -L -o PhysiCell_V.1.14.2.zip \
+  https://github.com/MathCancer/PhysiCell/releases/download/1.14.2/PhysiCell_V.1.14.2.zip
+unzip -q PhysiCell_V.1.14.2.zip
+cd PhysiCell
+cat VERSION.txt          # should print: 1.14.2
+```
+
+!!! tip "Where these commands come from"
+    The URL follows the PhysiCell workshop setup script
+    [`get_physicell.py`](https://github.com/physicell-training/ws2023/blob/main/setup/get_physicell.py),
+    which resolves the latest release automatically. Here 1.14.2 is pinned explicitly so
+    the tutorial stays reproducible.
+
+## Prepare the compiler
+
+PhysiCell is C++11 with OpenMP, so a **GNU GCC** (`g++`) is required. Pick your platform:
+
+=== "macOS"
+
+    Install the Homebrew packages, then point PhysiCell's `Makefile` at Homebrew's GNU
+    compiler (Apple's `clang` rejects `-fopenmp`):
+
+    ```bash
+    brew install gcc imagemagick ffmpeg
+
+    BREW=$(brew --prefix)
+    GXX=$(basename "$(ls "$BREW"/bin/g++-[0-9]* | sort -V | tail -1)")
+    echo "export PHYSICELL_CPP=$GXX" >> ~/.zshenv
+    source ~/.zshenv
+    echo "$PHYSICELL_CPP"     # e.g. g++-15
+    ```
+
+    ??? warning "If linking fails with `unsupported tapi file type '!tapi-tbd'`"
+        Recent macOS SDKs ship linker stubs that the linker bundled with Homebrew GCC
+        cannot parse. Wrap GCC so that it calls Apple's system linker (`/usr/bin/ld`):
+
+        ```bash
+        mkdir -p ~/.local/lib/physicell-ld ~/.local/bin
+        ln -sf /usr/bin/ld ~/.local/lib/physicell-ld/ld
+
+        GXX=$(basename "$(ls "$(brew --prefix)"/bin/g++-[0-9]* | sort -V | tail -1)")
+        cat > "$HOME/.local/bin/$GXX-physicell" <<EOF
+        #!/bin/bash
+        exec "$(brew --prefix)/bin/$GXX" -B"\$HOME/.local/lib/physicell-ld" "\$@"
+        EOF
+        chmod +x "$HOME/.local/bin/$GXX-physicell"
+        echo "export PHYSICELL_CPP=$GXX-physicell" >> ~/.zshenv
+        source ~/.zshenv
+        ```
+
+        Make sure `~/.local/bin` is on your `PATH`, e.g. add
+        `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshenv`.
+
+=== "Linux"
+
+    ```bash
+    # Debian / Ubuntu
+    sudo apt-get update
+    sudo apt-get install -y build-essential unzip curl imagemagick ffmpeg
+
+    # Fedora
+    # sudo dnf install -y gcc-c++ make unzip curl ImageMagick ffmpeg
+    ```
+
+    The default `g++` supports OpenMP, so no extra environment variable is needed.
+
+=== "Windows"
+
+    Use **WSL2 (Ubuntu)** and follow the Linux tab. Native builds are possible with
+    MSYS2/MinGW — see the workshop's
+    [Windows setup PDF](https://github.com/physicell-training/ws2023/blob/main/setup/PhysiCell_ws2023_Windows_setup.pdf).
+
+ImageMagick and FFmpeg are optional — only used for preview images and movies at the end
+of step 2.
+
+That is all: **no PhysiCell configuration file is touched**.
+
+Next: [build and run the default simulation](run.md).
+
+---
+
+# 2. Build and run the default simulation
+
+From `~/src/PhysiCell`:
+
+```bash
+make template     # load the stock "template" sample project
+make -j8          # compile -> ./project  (use -j with your CPU count)
+./project         # simulate 5 days with default settings
+```
+
+`make template` copies the sample project's `main.cpp`, `config/` and `custom_modules/`
+over the working tree (originals are kept as `*-backup.*`). Together with the default
+`config/PhysiCell_settings.xml` this is the simplest growth model: cells grow, divide and
+push on each other in a 2-D domain, with **no user settings changed**.
+
+## What the run produces
+
+| Quantity | Reference value |
+| --- | --- |
+| Simulated time | 7200 min (5 days) |
+| Snapshot interval | 60 min |
+| MultiCellDS snapshots (`output/output*.xml` + `_cells.mat`) | 121 |
+| Cells at t = 0 | 5 |
+| Cells at t = 7200 min | 291 |
+| Wall time (20-core x86_64 macOS, `g++-15`, OpenMP) | ≈ 2 min 33 s |
+
+The console prints progress at every save interval and ends with
+`Total simulation runtime`. Results are written to `output/`: `output00000000.xml` …
+`output00000120.xml`, matching `*_cells.mat`, `*_microenvironment0.mat`, `final.svg`,
+and the `snapshot*.svg` files.
+
+## Optional: quick visual check
+
+If ImageMagick and FFmpeg were installed in step 1:
+
+```bash
+make jpeg     # SVG snapshots -> JPG
+make gif      # animated GIF -> output/out.gif
+make movie    # MP4 movie      -> output/out.mp4
+```
+
+Useful Make targets: `make reset` returns to a clean PhysiCell tree, `make clean` removes
+compiled objects, and `make data-cleanup` clears `output/`.
+
+Next: turn `output/` into a [growth curve](growth-curve.md).
+
+---
+
+# 3. Plot the growth curve
+
+The snapshots in `output/` follow the MultiCellDS format: XML metadata plus `.mat` files
+holding the cell data. The **PhysiCell Data Loader**
+[`pcdl`](https://github.com/elmbeech/physicelldataloader) reads them for you.
+
+## Install the plotting environment
+
+From `~/src/PhysiCell` (Python 3.9+):
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install pcdl matplotlib
+```
+
+## Create `growth_curve.py`
+
+Save this file next to `project` (inside `~/src/PhysiCell`):
+
+```python
+#!/usr/bin/env python3
+"""Plot total cell number over time from PhysiCell's output/ directory.
+
+Usage: run from the PhysiCell/ directory after ./project has finished.
+Requires: pip install pcdl matplotlib
+"""
+import matplotlib.pyplot as plt
+import pcdl
+
+# 1. Load every snapshot in ./output
+ts = pcdl.TimeSeries("output", verbose=False)
+cells = ts.get_cell_df()   # one row per cell per snapshot, with a "time" column (min)
+
+# 2. Count cells at each saved time
+counts = cells.groupby("time").size()
+
+# 3. Plot the growth curve
+fig, ax = plt.subplots(figsize=(6, 4))
+ax.plot(counts.index, counts.values, linewidth=2, color="#1f6fb2")
+ax.set_xlabel("time (min)")
+ax.set_ylabel("number of cells")
+ax.set_title("PhysiCell growth curve (template project)")
+ax.grid(alpha=0.3)
+fig.tight_layout()
+fig.savefig("growth-curve.png", dpi=150)
+print(f"saved growth-curve.png - {counts.index[-1]:.0f} min, {counts.iloc[-1]:.0f} cells")
+```
+
+Prefer to download it? [growth_curve.py](assets/growth_curve.py)
+
+## Run it
+
+```bash
+python growth_curve.py
+# saved growth-curve.png - 7200 min, 291 cells
+```
+
+![Growth curve of the template project](assets/growth-curve.png)
+
+## What the plot shows
+
+The curve counts every saved snapshot (`cells.groupby("time").size()`): 5 cells at
+t = 0 rising to 291 cells at t = 7200 min, with the slowing growth typical of a crowded
+2-D colony. Loading all 121 snapshots takes about half a minute.
+
+That is the complete pipeline: **release → build → run → growth curve**. From here you can
+switch to another [sample project](https://github.com/MathCancer/PhysiCell#key-makefile-rules)
+(`make reset && make cancer-immune-sample`), edit `config/PhysiCell_settings.xml`, or
+write your own `custom_modules/`.
+
+---
+
+# For AI agents
+
+This tutorial is designed to be read by an AI agent as well as by a human.
+
+## Machine-readable entry points
+
+| Resource | What it is |
+| --- | --- |
+| [`llms.txt`](llms.txt) | Short index of the tutorial ([llmstxt.org](https://llmstxt.org) convention) |
+| [`llms-full.txt`](llms-full.txt) | The complete tutorial in one Markdown file |
+| *Copy page for AI* button | On every page, under the title: copies that page's raw Markdown (code fences included) |
+| Copy button on code blocks | Copies the exact command or script |
+
+Each page is also served as raw Markdown next to its HTML (`index.md`, `install/index.md`,
+`run/index.md`, `growth-curve/index.md`, `for-ai/index.md`, `credits/index.md`).
+
+To pull the whole tutorial into an agent session:
+
+```bash
+curl -fsSL "https://<site>/llms-full.txt"
+```
+
+## Agent checklist
+
+```text
+Goal: install PhysiCell 1.14.2 and reproduce the template growth curve.
+Constraint: do NOT edit config/PhysiCell_settings.xml or any model setting.
+
+1. Download (see "Install PhysiCell"):
+   curl -L -o PhysiCell_V.1.14.2.zip \
+     https://github.com/MathCancer/PhysiCell/releases/download/1.14.2/PhysiCell_V.1.14.2.zip
+   unzip -q PhysiCell_V.1.14.2.zip && cd PhysiCell
+   Check: `cat VERSION.txt` prints 1.14.2.
+
+2. Compiler: GNU g++ with OpenMP.
+   - Linux: apt-get install build-essential
+   - macOS: brew install gcc; set PHYSICELL_CPP to the Homebrew g++ binary
+     (see the macOS tab in "Install PhysiCell"; use the linker wrapper if
+     `ld: unsupported tapi file type '!tapi-tbd'` appears).
+
+3. Build and run:
+   make template
+   make -j"$(nproc 2>/dev/null || sysctl -n hw.ncpu)"
+   ./project
+   Check: output/output00000120.xml exists; console reports "total agents: 291";
+   there are 121 output/outputNNNNNNNN.xml snapshots (t = 0 .. 7200 min).
+
+4. Growth curve:
+   python3 -m venv .venv && source .venv/bin/activate
+   pip install pcdl matplotlib
+   # write growth_curve.py from the "Growth curve" page, then:
+   python growth_curve.py
+   Check: prints "saved growth-curve.png - 7200 min, 291 cells" and writes growth-curve.png.
+
+Reference environment: macOS 20-core x86_64, Homebrew GCC 15.2.0, pcdl 4.0.5,
+matplotlib 3.9.2; ./project wall time approx. 2 min 33 s; pcdl load approx. 30 s.
+```
+
+## Using this site responsibly as an agent
+
+- Report the PhysiCell version (1.14.2) and cite the original projects — see
+  [Citations & licences](credits.md).
+- Commands assume a POSIX shell (macOS, Linux, or WSL2 on Windows).
+- If a step fails, distinguish a toolchain problem from a model problem: the model and
+  its settings are fixed here, so failures are almost always compiler, linker, or
+  Python-environment issues.
+
+---
+
+# Citations & licences
+
+PhysiCell and this tutorial build on open-source work. If you publish results obtained
+with PhysiCell, cite the original papers. Licence texts ship inside the PhysiCell release
+under `licenses/` (in the unpacked tree: `~/src/PhysiCell/licenses/`).
+
+## PhysiCell — BSD 3-Clause
+
+- **Source**: [github.com/MathCancer/PhysiCell](https://github.com/MathCancer/PhysiCell) —
+  release **1.14.2**, <https://github.com/MathCancer/PhysiCell/releases/tag/1.14.2>
+- **Licence**: BSD 3-Clause. Licence text: `licenses/PhysiCell.txt` in the release
+  (Copyright © 2016–2021, Paul Macklin and the PhysiCell Project).
+- **Citation** (from the release's `CITATION.txt`):
+
+    > A Ghaffarizadeh, R Heiland, SH Friedman, SM Mumenthaler, and P Macklin, PhysiCell:
+    > an Open Source Physics-Based Cell Simulator for Multicellular Systems, PLoS Comput.
+    > Biol. 14(2): e1005991, 2018. DOI: [10.1371/journal.pcbi.1005991](https://doi.org/10.1371/journal.pcbi.1005991)
+
+  Suggested wording: *"We implemented and solved the model using PhysiCell (Version 1.14.2) [1]."*
+
+## BioFVM — BSD 3-Clause
+
+- Bundled with PhysiCell in `BioFVM/`; licence text: `licenses/BioFVM.txt` (BSD 3-Clause).
+- **Citation** (from `CITATION.txt`):
+
+    > A Ghaffarizadeh, SH Friedman, and P Macklin, BioFVM: an efficient parallelized
+    > diffusive transport solver for 3-D biological simulations, Bioinformatics 32(8):
+    > 1256–8, 2016. DOI: [10.1093/bioinformatics/btv730](https://doi.org/10.1093/bioinformatics/btv730)
+
+## Bundled third-party code in the PhysiCell release
+
+| Component | Licence | Licence text in the release |
+| --- | --- | --- |
+| pugixml (XML parser, `BioFVM/pugixml.*`) | MIT | `licenses/pugixml.txt` |
+| MaBoSS (used by the PhysiBoSS add-on) | BSD 3-Clause | `licenses/MaBoSS.txt` |
+
+## Workshop setup material — MIT
+
+- [github.com/physicell-training/ws2023](https://github.com/physicell-training/ws2023),
+  directory [`setup/`](https://github.com/physicell-training/ws2023/tree/main/setup) —
+  MIT License. Source of the download procedure used in step 1:
+  `setup/get_physicell.py` and `setup/physicell_setup_poweruser_apple_v20250227a.pdf`.
+
+## PhysiCell Data Loader (`pcdl`) — BSD 3-Clause
+
+- [github.com/elmbeech/physicelldataloader](https://github.com/elmbeech/physicelldataloader)
+  by Elmar Bucher and contributors; PyPI package `pcdl` (used here: 4.0.5,
+  `License-Expression: BSD-3-Clause` in the wheel metadata).
+- Python dependencies installed alongside it: pandas (BSD 3-Clause), NumPy
+  (BSD 3-Clause), matplotlib (Matplotlib License, PSF-based).
+
+## Site and optional tools
+
+- **Material for MkDocs** — MIT — [github.com/squidfunk/mkdocs-material](https://github.com/squidfunk/mkdocs-material) (v9.7.7)
+- **MkDocs** — BSD 2-Clause — [github.com/mkdocs/mkdocs](https://github.com/mkdocs/mkdocs)
+- **GNU GCC** (Homebrew `gcc`) — GPL-3.0 with the GCC Runtime Library Exception — <https://gcc.gnu.org/onlinedocs/libstdc++/manual/license.html>
+- **ImageMagick** (optional, `make jpeg`/`make gif`) — ImageMagick License (Apache-2.0 based) — <https://imagemagick.org/script/license.php>
+- **FFmpeg** (optional, `make movie`) — LGPL-2.1+ / GPL-2.0+ depending on build — <https://ffmpeg.org/legal.html>
+
+## Tutorial content
+
+Unless noted otherwise, the tutorial text on this site is licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and its code snippets
+(the scripts and shell commands) under the [MIT License](https://opensource.org/license/mit).
+You are free to reuse and adapt them with attribution to this tutorial and to the
+upstream projects listed above.
+
+---
