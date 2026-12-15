@@ -1,0 +1,3 @@
+condition,final_time_min,final_live_tumor,final_dead_tumor,final_max_radius_um,final_rms_radius_um,final_z_extent_um,oxygen_center_mmHg,oxygen_mean_mmHg,oxygen_min_mmHg,oxygen_edge_mmHg
+2d,2880.0,124,3,111.71,75.7,0.0,25.0149,32.552,23.0686,36.7102
+3d,2880.0,114,1,89.74,59.31,133.93,35.4262,37.3446,30.9602,37.6145

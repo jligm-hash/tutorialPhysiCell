@@ -1,5 +1,5 @@
 site_name: PhysiCell Tutorial
-site_description: Install PhysiCell 1.14.2 and produce a first growth curve — for humans and AI agents.
+site_description: Install PhysiCell 1.14.2, produce a first growth curve, and run three reproducible tumor-simulation demos — for humans and AI agents.
 site_url: https://jligm-hash.github.io/tutorialPhysiCell/
 repo_url: https://github.com/MathCancer/PhysiCell
 repo_name: MathCancer/PhysiCell
@@ -43,6 +43,11 @@ nav:
   - 1. Install PhysiCell: install.md
   - 2. Build and run: run.md
   - 3. Growth curve: growth-curve.md
+  - Tumor simulation demos:
+      - Overview: tumor-demos/index.md
+      - Task 1 - Spatial growth: tumor-demos/spatial-growth.md
+      - Task 2 - Tumour + immune: tumor-demos/immune.md
+      - Task 3 - Drug scheduling: tumor-demos/drug-scheduling.md
   - For AI agents: for-ai.md
   - Citations & licences: credits.md
 

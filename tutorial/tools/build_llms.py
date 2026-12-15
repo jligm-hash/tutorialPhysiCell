@@ -13,10 +13,12 @@ DOCS = ROOT / "docs"
 
 TITLE = "PhysiCell Tutorial"
 SUMMARY = (
-    "Install PhysiCell 1.14.2 from the official GitHub release and reproduce a first "
-    "growth curve with the default settings. Every step is copyable; commands were "
-    "verified on macOS x86_64 with Homebrew GCC 15.2.0, Linux instructions mirror the "
-    "workshop setup guide."
+    "Install PhysiCell 1.14.2 from the official GitHub release, reproduce a first "
+    "growth curve with the default settings, and build three reproducible tumor "
+    "simulation demos (2-D vs 3-D spatial growth, tumor + T-cell immune response, "
+    "and drug scheduling at equal cumulative exposure). Every step is copyable; "
+    "commands were verified on macOS x86_64 with Homebrew GCC 15.2.0, Linux "
+    "instructions mirror the workshop setup guide."
 )
 
 # (source file, URL relative to the site root, title, description)
@@ -28,6 +30,14 @@ PAGES = [
      "make template && make -j8 && ./project: the 5-day default run (291 cells, 121 snapshots)."),
     ("growth-curve.md", "growth-curve/", "3. Growth curve",
      "pcdl + matplotlib script that plots the total cell count over time from output/."),
+    ("tumor-demos/index.md", "tumor-demos/", "Tumor simulation demos",
+     "Workflow from hypothesis to parameters to figures, plus how to run all three demos."),
+    ("tumor-demos/spatial-growth.md", "tumor-demos/spatial-growth/", "Task 1 - Spatial growth",
+     "2-D vs 3-D tumor growth in an oxygen field: configs, hypotheses, results, figures."),
+    ("tumor-demos/immune.md", "tumor-demos/immune/", "Task 2 - Tumour + immune",
+     "Tumour growth with attacking T cells: damage rules, T-cell dose and attack-rate sweeps."),
+    ("tumor-demos/drug-scheduling.md", "tumor-demos/drug-scheduling/", "Task 3 - Drug scheduling",
+     "Continuous vs intermittent bolus vs metronomic dosing at equal cumulative exposure (AUC)."),
     ("for-ai.md", "for-ai/", "For AI agents",
      "Machine-readable entry points and a copyable agent checklist."),
     ("credits.md", "credits/", "Citations & licences",

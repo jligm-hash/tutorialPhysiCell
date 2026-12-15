@@ -2,6 +2,9 @@
 
 Guided tutorial site: **<https://jligm-hash.github.io/tutorialPhysiCell/>**
 (source in [`tutorial/`](tutorial/), docs for humans and AI agents).
+The site also includes [three tumor simulation demos](https://jligm-hash.github.io/tutorialPhysiCell/tumor-demos/)
+(2-D vs 3-D spatial growth, tumor + attacking T cells, and drug scheduling);
+all demo code, configs and analysed results are in [`tumor_demos/`](tumor_demos/).
 
 Installed following the PhysiCell workshop setup guide
 (<https://github.com/physicell-training/ws2023/tree/main/setup>,
@@ -16,6 +19,7 @@ Installed following the PhysiCell workshop setup guide
 | `PhysiCell/output/` | Simulation results from the verification run (`initial.svg`, `final.svg`, `out.gif`, `out.mp4`, ...) |
 | `download/` | `PhysiCell.zip` (v1.14.2), `get_physicell.py`, macOS setup PDF |
 | `tutorial/` | MkDocs Material tutorial site (published to GitHub Pages) |
+| `tumor_demos/` | Three runnable PhysiCell tumor demos (configs, shared custom module, run/analysis scripts, figures) |
 
 ## Toolchain
 
@@ -58,3 +62,19 @@ make movie            # -> output/out.mp4
 
 Newer releases can be fetched with `python3 download/get_physicell.py`, or via
 `make upgrade` inside the PhysiCell tree.
+
+## Tumor simulation demos
+
+From the repository root, install the Python analysis packages once and run all
+three demos:
+
+```sh
+python3 -m pip install -r tumor_demos/requirements.txt
+python3 tumor_demos/run_all.py            # or --task 1 / 2 / 3
+```
+
+Each task has a `README.md` with its hypothesis, parameter setup, how to run,
+and reference results; raw simulation output is written to
+`tumor_demos/<task>/results/runs/` (gitignored) and summary CSVs/figures to
+`tumor_demos/<task>/results/`. See the published walkthrough at
+<https://jligm-hash.github.io/tutorialPhysiCell/tumor-demos/>.

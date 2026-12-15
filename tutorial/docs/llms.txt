@@ -1,6 +1,6 @@
 # PhysiCell Tutorial
 
-> Install PhysiCell 1.14.2 from the official GitHub release and reproduce a first growth curve with the default settings. Every step is copyable; commands were verified on macOS x86_64 with Homebrew GCC 15.2.0, Linux instructions mirror the workshop setup guide.
+> Install PhysiCell 1.14.2 from the official GitHub release, reproduce a first growth curve with the default settings, and build three reproducible tumor simulation demos (2-D vs 3-D spatial growth, tumor + T-cell immune response, and drug scheduling at equal cumulative exposure). Every step is copyable; commands were verified on macOS x86_64 with Homebrew GCC 15.2.0, Linux instructions mirror the workshop setup guide.
 
 ## Docs
 
@@ -8,6 +8,10 @@
 - [1. Install PhysiCell](install/): Download release 1.14.2 and prepare a GNU g++ compiler with OpenMP (macOS, Linux, Windows/WSL2).
 - [2. Build and run](run/): make template && make -j8 && ./project: the 5-day default run (291 cells, 121 snapshots).
 - [3. Growth curve](growth-curve/): pcdl + matplotlib script that plots the total cell count over time from output/.
+- [Tumor simulation demos](tumor-demos/): Workflow from hypothesis to parameters to figures, plus how to run all three demos.
+- [Task 1 - Spatial growth](tumor-demos/spatial-growth/): 2-D vs 3-D tumor growth in an oxygen field: configs, hypotheses, results, figures.
+- [Task 2 - Tumour + immune](tumor-demos/immune/): Tumour growth with attacking T cells: damage rules, T-cell dose and attack-rate sweeps.
+- [Task 3 - Drug scheduling](tumor-demos/drug-scheduling/): Continuous vs intermittent bolus vs metronomic dosing at equal cumulative exposure (AUC).
 - [For AI agents](for-ai/): Machine-readable entry points and a copyable agent checklist.
 - [Citations & licences](credits/): PhysiCell, BioFVM, pcdl citations; licence paths for every bundled and optional tool.
 

@@ -12,7 +12,9 @@ This tutorial is designed to be read by an AI agent as well as by a human.
 | Copy button on code blocks | Copies the exact command or script |
 
 Each page is also served as raw Markdown next to its HTML (`index.md`, `install/index.md`,
-`run/index.md`, `growth-curve/index.md`, `for-ai/index.md`, `credits/index.md`).
+`run/index.md`, `growth-curve/index.md`, `tumor-demos/index.md`,
+`tumor-demos/spatial-growth/index.md`, `tumor-demos/immune/index.md`,
+`tumor-demos/drug-scheduling/index.md`, `for-ai/index.md`, `credits/index.md`).
 
 To pull the whole tutorial into an agent session:
 
@@ -55,6 +57,23 @@ Constraint: do NOT edit config/PhysiCell_settings.xml or any model setting.
 Reference environment: macOS 20-core x86_64, Homebrew GCC 15.2.0, pcdl 4.0.5,
 matplotlib 3.9.2; ./project wall time approx. 2 min 33 s; pcdl load approx. 30 s.
 ```
+
+## Tumor simulation demos
+
+The repository also contains three auto-driven demos under `tumor_demos/`:
+2-D vs 3-D spatial growth with oxygen (Task 1), tumour + attacking T cells
+(Task 2), and drug scheduling at equal cumulative exposure (Task 3). Each has a
+base XML config, `run.py`, `analyze.py`, and committed CSVs/figures. Run them
+from the repository root with:
+
+```bash
+python3 -m pip install -r tumor_demos/requirements.txt
+python3 tumor_demos/run_all.py            # or --task 1 / 2 / 3
+```
+
+Read `tumor_demos/<task>/README.md` or the site pages under `tumor-demos/` for
+hypotheses, parameter tables, generated results, and the mapping between XML
+settings, cell rules, and the shared `custom.cpp` module.
 
 ## Using this site responsibly as an agent
 

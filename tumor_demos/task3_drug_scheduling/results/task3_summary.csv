@@ -1,0 +1,5 @@
+condition,label,drug_start_min,drug_interval_min,drug_duration_min,peak_kill_rate_per_min,total_active_time_min,cumulative_exposure_auc,initial_live,final_live,final_dead,final_total,nadir_live,time_of_nadir_min,live_tumor_auc_cells_min,regrowth_time_min,recovery_to_initial_time_min
+no_treatment,no treatment,360.0,1440.0,180.0,0.0,0.0,0.0,25,1509,29,1538,25,0.0,2454000.0,,
+continuous,continuous,360.0,1440.0,1440.0,0.0005848,6840.0,4.0,25,28,11,39,21,5340.0,194190.0,,5760.0
+intermittent_bolus,intermittent bolus (daily),360.0,1440.0,180.0,0.00444444,900.0,4.0,25,8,0,8,4,3420.0,78270.0,4500.0,
+metronomic,metronomic,360.0,360.0,120.0,0.00175439,2280.0,4.0,25,18,1,19,13,2280.0,131190.0,,

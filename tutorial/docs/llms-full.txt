@@ -1,6 +1,6 @@
 # PhysiCell Tutorial — full text
 
-> Install PhysiCell 1.14.2 from the official GitHub release and reproduce a first growth curve with the default settings. Every step is copyable; commands were verified on macOS x86_64 with Homebrew GCC 15.2.0, Linux instructions mirror the workshop setup guide.
+> Install PhysiCell 1.14.2 from the official GitHub release, reproduce a first growth curve with the default settings, and build three reproducible tumor simulation demos (2-D vs 3-D spatial growth, tumor + T-cell immune response, and drug scheduling at equal cumulative exposure). Every step is copyable; commands were verified on macOS x86_64 with Homebrew GCC 15.2.0, Linux instructions mirror the workshop setup guide.
 
 ---
 
@@ -24,6 +24,21 @@ It is written for two kinds of readers:
 | 1 | [Install PhysiCell](install.md) | Release 1.14.2 unpacked, GNU C++ compiler ready |
 | 2 | [Build and run](run.md) | `./project` simulates 5 days → 291 cells |
 | 3 | [Plot the growth curve](growth-curve.md) | `growth-curve.png` drawn from `output/` |
+
+## Going further: three tumor simulation demos
+
+Once the default growth curve works, the [tumor simulation demos](tumor-demos/index.md)
+show how to turn a hypothesis into parameters, run sweeps, and analyse results:
+
+| Task | Question | Comparison |
+| --- | --- | --- |
+| [Task 1 — Spatial growth](tumor-demos/spatial-growth.md) | How do 2-D vs 3-D geometry and oxygen transport shape growth and morphology? | 2-D monolayer vs 3-D spheroid |
+| [Task 2 — Tumour + immune](tumor-demos/immune.md) | How do T-cell number and attack rate affect tumour control? | Tumour only vs 10/25/50 T cells; low/base/high attack |
+| [Task 3 — Drug scheduling](tumor-demos/drug-scheduling.md) | At equal total exposure, does dosing schedule matter? | Continuous vs daily bolus vs metronomic (same AUC) |
+
+All demo code, configs, summaries and figures live in
+[`tumor_demos/`](https://github.com/jligm-hash/tutorialPhysiCell/tree/main/tumor_demos)
+in the repository.
 
 ## Before you start
 
@@ -255,6 +270,471 @@ write your own `custom_modules/`.
 
 ---
 
+# Tumor simulation demos: from hypothesis to parameters
+
+The first part of this tutorial got PhysiCell installed and produced one growth
+curve. This section shows how to go further: take a biological question, state
+it as a testable **hypothesis**, encode it in **cell definitions / user
+parameters / rules / a small custom module**, run a controlled comparison, and
+turn the raw MultiCellDS snapshots into figures and summary tables.
+
+All three demos live in the repository under [`tumor_demos/`](https://github.com/jligm-hash/tutorialPhysiCell/tree/main/tumor_demos).
+They reuse the same PhysiCell 1.14.2 source tree and a single shared C++ module
+(`tumor_demos/custom_modules/custom.cpp`), selected by the `model_mode` user
+parameter. Each task has a base `PhysiCell_settings.xml`, a `run.py` that
+generates conditions by changing only the parameters under study, an
+`analyze.py`, and committed summary CSVs and figures.
+
+| Task | Question | What changes between runs | Key metrics |
+| --- | --- | --- | --- |
+| [Task 1 — 2-D vs 3-D spatial growth](spatial-growth.md) | How do geometry and oxygen transport shape growth and morphology? | Domain dimensionality (`use_2D`, z bounds); same tumour model and oxygen supply | Live/dead cells, RMS radius, z extent, oxygen radial profile |
+| [Task 2 — tumour + immune](immune.md) | Can attacking T cells control a tumour, and how do T-cell number and attack rate matter? | `n_immune_cells` (0, 10, 25, 50) and T-cell `attack_rate` (0.01, 0.03, 0.15 /min) | Live/dead tumour, live T cells, reduction vs tumour-only, nadir |
+| [Task 3 — drug scheduling](drug-scheduling.md) | At equal total drug exposure, does schedule change outcome? | Dosing interval/duration and matching peak kill rate at fixed AUC | Live/dead cells, nadir, regrowth/recovery time, burden AUC |
+
+## The workflow each demo teaches
+
+1. **State a hypothesis and a comparison.** For example: *"At equal cumulative
+   drug exposure, intermittent bolus dosing produces a lower nadir and later
+   regrowth than continuous dosing."* The comparison determines which runs you
+   need (control + arms that differ in one factor).
+2. **Separate built-in phenotype from custom logic.**
+   * Put standard cell properties (cycle, death, mechanics, motility, secretion,
+     interactions) in the **XML cell definition**.
+   * Put rules that map a signal to a behaviour (for example damage → apoptosis)
+     in **`cell_rules.csv`** when PhysiCell's CBHG rule engine fits.
+   * Put time-dependent or geometry-dependent logic in the small
+     **`phenotype_function()`** in `custom.cpp` (drug on/off hazard; homing
+     migration direction).
+3. **Seed reproducibly.** `setup_tissue()` in `custom.cpp` creates the initial
+   tumour cluster and, in Task 2, the T-cell ring using deterministic
+   low-discrepancy patterns plus `random_seed`. No hand-written initial CSV is
+   needed, but CSV initial conditions remain supported by PhysiCell.
+4. **Sweep parameters with a script, not by hand-editing dozens of files.**
+   Each `run.py` calls `common.run_condition()`, which:
+   * copies the base XML,
+   * patches named `<user_parameters>` (or a literal XML value such as the
+     T-cell `attack_rate`),
+   * rewrites only the `<save><folder>` path,
+   * runs the compiled binary from the repository root, and
+   * saves a log and `run_meta.json` (including wall time) next to the raw
+     snapshots.
+5. **Analyse raw snapshots directly.** `common.py` parses the label indices
+   from each run's `initial.xml` and reads `*_cells.mat` and
+   `*_microenvironment0.mat` with `scipy.io.loadmat`. This makes the analysis
+   transparent (no hidden pre-processing) and avoids requiring `pcdl` for the
+   demos.
+
+## Running the demos
+
+Prerequisites: a working PhysiCell compiler (`PHYSICELL_CPP` if needed) and an
+environment with `numpy`, `scipy`, `matplotlib`, `pandas`:
+
+```bash
+python3 -m pip install -r tumor_demos/requirements.txt
+```
+
+From the repository root:
+
+```bash
+python3 tumor_demos/run_all.py            # all three tasks
+python3 tumor_demos/run_all.py --task 1   # one task
+```
+
+Raw output is written to `tumor_demos/<task>/results/runs/` and is ignored by
+git; the compact deliverables (CSV + PNG) are written to
+`tumor_demos/<task>/results/`. After re-running, copy figures into the docs
+assets with:
+
+```bash
+python3 tutorial/tools/sync_demo_assets.py
+```
+
+!!! note "Teaching model, not a clinical calibration"
+    Parameters were chosen to be plausible and to make each mechanism visible
+    in a few minutes on a laptop/workstation. They are not fitted to
+    experimental data. Treat the numbers as a way to learn the workflow and to
+    reason about hypotheses, not as biological predictions.
+
+## Reference runtimes (20-core x86_64 macOS, GCC 15, OpenMP)
+
+Task 1: 2-D 194.7 s, 3-D 224.5 s (48 h; 400 vs 8000 microenvironment voxels).
+Task 2: six 2-D conditions, 61–90 s each (≈7 min total).
+Task 3: four 2-D conditions, 102–193 s each (≈9 min total; the no-treatment
+control is the slowest because it reaches 1509 cells in 120 h).
+A full sequential `run_all.py` plus analysis takes roughly 20–25 min on the
+reference 20-core machine. 3-D is the heaviest case; 2-D tasks with a uniform
+neutral substrate use `dt_diffusion = 0.1 min`, while Task 1 needs
+`dt_diffusion = 0.01 min` for stable oxygen diffusion.
+
+## Parameter set-up cheat sheet
+
+| If your hypothesis is about... | Change in XML or `user_parameters` | Measure |
+| --- | --- | --- |
+| Cell proliferation / crowding | `cycle` phase durations, mechanics strengths, initial seeding radius/count | live cells, radius, growth curves |
+| Oxygen limitation | oxygen initial/boundary value, diffusion/decay, cell `uptake_rate` | oxygen radial profile, hypoxic fraction |
+| Immune killing | T-cell `attack_rate`, `attack_damage_rate`, `attack_duration`, T-cell count, damage repair, `cell_rules.csv` | tumour burden, dead cells, nadir, T-cell contact pattern |
+| Drug schedule | `drug_start`, `drug_interval`, `drug_duration`, `drug_kill_rate`, or a PK substrate + rule | burden curve shape, nadir, regrowth time, burden AUC |
+| Parameter sensitivity | script a list of values for one parameter and re-run `run_condition` | summary CSV comparison |
+
+Next: start with [Task 1 — spatial growth](spatial-growth.md), then
+[Task 2 — immune](immune.md), then [Task 3 — drug scheduling](drug-scheduling.md).
+
+---
+
+# Task 1 — 2-D vs 3-D spatial growth in an oxygen field
+
+## Hypothesis
+
+Seed 25 tumour cells in the centre of a domain and supply oxygen from the
+boundary. Compare a **2-D monolayer** with an otherwise identical **3-D
+spheroid**:
+
+* Does dimensionality change the growth curve and colony/spheroid spread?
+* How does a 3-D cell mass differ in morphology from a flat 2-D colony?
+* How much does cellular oxygen uptake lower oxygen near the tumour centre?
+
+## Model set-up (where each parameter lives)
+
+| Quantity | Location | Value |
+| --- | --- | --- |
+| Domain | `config/{2d,3d}/PhysiCell_settings.xml` → `<domain>` | x/y `[-200, 200]` µm; 2-D z `[-10, 10]`, 3-D z `[-200, 200]`; voxel 20 µm |
+| Run time | `<overall><max_time>` | 2880 min (48 h) |
+| Output | `<save>` | Full data every 60 min; SVG disabled |
+| Initial tumour | `user_parameters`: `n_tumor_cells`, `seed_radius`, `model_mode=1`; placement in `custom.cpp` → `place_tumor_cluster()` | 25 cells, radius 70 µm, Vogel spiral (2-D) or rejection-sampled sphere (3-D) |
+| Tumour cycle | `cell_definitions` → `<cycle code="6">` | Phase durations 300 / 480 / 240 / 60 min (~18 h total) |
+| Tumour death | `<death>` | Apoptosis baseline `5.31667e-5` /min; necrosis 0 |
+| Mechanics | `<mechanics>` | Adhesion 0.4, repulsion 10, max adhesion distance 1.25 |
+| Oxygen | `<microenvironment_setup>` + tumour `<secretion>` | Initial/boundary 38 mmHg; `D = 1e5 µm²/min`; decay `0.1 /min`; cell uptake `10 /min` |
+| Speed/stability | `<overall>` | `dt_diffusion 0.01`, `dt_mechanics 0.1`, `dt_phenotype 6` min; 20 OpenMP threads |
+| Reproducibility | `<user_parameters><random_seed>` | `12345` |
+
+The 3-D XML differs from the 2-D XML only in the z bounds, `use_2D`, the
+motility `use_2D` flag, and the output folder. Both use the same stock tumour
+cell definition.
+
+## How to run
+
+```bash
+python3 tumor_demos/run_all.py --task 1
+```
+
+This compiles the shared module once, runs `2d` and `3d`, and then calls
+`analyze.py` to write:
+
+* `tumor_demos/task1_spatial_growth/results/task1_timeseries.csv`
+* `tumor_demos/task1_spatial_growth/results/task1_summary.csv`
+* three figures in `results/figures/` (copied here with
+  `python3 tutorial/tools/sync_demo_assets.py`)
+
+## Reference results
+
+| Condition | Final live | Final dead | Max radius (µm) | RMS radius (µm) | z extent (µm) | Centre O₂ (mmHg) | Min O₂ (mmHg) | Edge O₂ (mmHg) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2-D | 124 | 3 | 111.7 | 75.7 | 0.0 | 25.0 | 23.1 | 36.7 |
+| 3-D | 114 | 1 | 89.7 | 59.3 | 133.9 | 35.4 | 31.0 | 37.6 |
+
+Both runs start from 25 tumour cells at t = 0 and finish at 48 h (2880 min).
+The 2-D monolayer reaches slightly more cells (124 live vs 114 live) and has a
+larger planar radius, while the 3-D spheroid occupies ~134 µm of vertical
+extent. Oxygen depletion is much stronger in the 2-D simulation in this demo:
+the centre drops to about 25 mmHg in 2-D versus 35 mmHg in 3-D, because the same
+number of cells produces a denser oxygen sink per unit volume in the thin 2-D
+layer. This is a useful illustration that dimensionality changes not only
+geometry but also the effective cell density seen by the substrate solver.
+
+![Growth curves and spread](../assets/tumor-demos/task1_growth_curves.png)
+
+![Final morphology](../assets/tumor-demos/task1_morphology.png)
+
+![Oxygen radial profile](../assets/tumor-demos/task1_oxygen_profile.png)
+
+## What to look for
+
+1. **Growth curves.** Both arms begin from 25 cells. The 3-D spheroid keeps a
+   proliferating outer shell around an inner region, while the 2-D monolayer
+   spreads across the surface; comparing the curves shows whether geometry
+   helps or slows net expansion in this setup.
+2. **Morphology.** In 2-D all cells have `z = 0`. In 3-D the xy projection is
+   coloured by z and the x–z / y–z side views show the vertical extent of the
+   spheroid.
+3. **Oxygen.** The boundary is clamped at 38 mmHg, but cell uptake creates a
+   radial gradient: oxygen is lowest at the tumour centre and recovers toward
+   the boundary. The summary table reports the final centre, edge and minimum
+   values for both conditions.
+4. **What is NOT coupled yet.** To keep Task 1 focused on geometry and
+   transport, oxygen does not change cell fate here. A natural next step is to
+   make low oxygen reduce proliferation or trigger necrosis using
+   `update_cell_and_death_parameters_O2_based` or a cell rule.
+
+## Try your own parameter change
+
+For example, double the tumour oxygen uptake in both configs:
+
+```xml
+<!-- in the tumour cell <substrate name="oxygen"> block -->
+<uptake_rate units="1/min">20</uptake_rate>
+```
+
+Re-run and inspect `task1_summary.csv` and `task1_oxygen_profile.png`. You
+should see a deeper central oxygen minimum and a steeper radial gradient. You
+can also test `seed_radius`, `n_tumor_cells`, or a smaller/larger domain.
+
+---
+
+# Task 2 — Tumour growth with attacking T cells
+
+## Hypothesis
+
+A growing tumour cluster is surrounded by T cells. T cells migrate toward the
+tumour centre, attack cells they contact, and deliver damage that triggers
+apoptosis once a threshold is crossed. The demo tests two hypotheses:
+
+1. **T-cell dose:** increasing the number of T cells (0, 10, 25, 50) reduces
+   tumour burden relative to tumour-only growth.
+2. **Attack strength:** at fixed T-cell number (25), increasing the per-cell
+   attack rate (`0.01`, `0.03`, `0.15` /min) increases tumour control.
+
+## Mechanism: XML phenotype + cell rule + small custom function
+
+* **Initial condition (`custom.cpp` → `setup_tissue`):** 25 tumour cells in a
+  central low-discrepancy spiral disk (radius 60 µm); T cells on a
+  low-discrepancy spiral in an annulus 80–150 µm from the centre.
+* **T-cell homing (`phenotype_function`, mode 2):** each live T cell points
+  its `migration_bias_direction` toward the origin every phenotype step.
+  Motility in XML: speed 4 µm/min, persistence 10 min, bias 0.8, 2-D.
+* **T-cell cycle/death:** non-dividing live cycle (`cycle code="5"`, phase
+  transition 0 → 0 rate 0); apoptosis death rate 0 so T cells persist for the
+  72 h demo.
+* **Attack (`T cell` cell definition → `<cell_interactions>`):**
+  `attack_rate(tumor cell) = 0.03 /min`, `attack_damage_rate = 1.0 /min`,
+  `attack_duration = 10 min`. Animations are not needed: PhysiCell's standard
+  cell-cell interaction code runs every mechanics step (`dt = 0.1 min`), so an
+  active attack adds `1.0 × 0.1 = 0.1` damage per mechanics step to the target;
+  the attack ends stochastically with mean duration 10 min.
+* **Damage repair:** tumour `damage_repair_rate = 0.01 /min` (applied once per
+  6 min phenotype step as `damage /= 1 + dt × repair_rate`), so damage
+  accumulates only under sustained attack.
+* **Damage → apoptosis (`config/cell_rules.csv`):**
+
+  ```csv
+  tumor cell,damage,increases,apoptosis,9e9,30,100,0
+  ```
+
+  This is the same steep Hill rule pattern as the bundled `immune_function`
+  sample project. Damage below 30 gives negligible apoptosis; near 30 the rate
+  jumps to the max (9e9 /min), so the cell dies at the next phenotype check.
+* **Other settings:** 2-D domain `[-200, 200]` µm, 20 µm voxels, 72 h
+  (4320 min), snapshots every 60 min, `random_seed = 12345`. A uniform neutral
+  oxygen substrate is kept only to retain the standard XML form; because it is
+  uniform, `dt_diffusion = 0.1 min` for speed without changing mechanics.
+
+## Conditions
+
+| Condition | T cells | Attack rate (/min) |
+| --- | ---: | ---: |
+| `tumor_only` | 0 | n/a |
+| `immune_n10` | 10 | 0.03 |
+| `immune_n25` | 25 | 0.03 |
+| `immune_n50` | 50 | 0.03 |
+| `immune_n25_low_attack` | 25 | 0.01 |
+| `immune_n25_high_attack` | 25 | 0.15 |
+
+`run.py` patches `n_immune_cells` and the single `<attack_rate name="tumor cell">`
+value in the base XML for each condition.
+
+## How to run
+
+```bash
+python3 tumor_demos/run_all.py --task 2
+```
+
+Outputs: `results/task2_timeseries.csv`, `results/task2_summary.csv`, and
+figures `task2_burden_curves.png` and `task2_spatial_snapshots.png`.
+
+## Reference results
+
+| Condition | Final live tumour | Final dead tumour | Live T cells | Reduction vs tumour-only | Lowest live tumour (time) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| tumour only | 266 | 0 | 0 | 0% | 25 (t = 0) |
+| 10 T cells (attack 0.03) | 97 | 9 | 10 | 63.5% | 19 at 13 h (780 min) |
+| 25 T cells (attack 0.03) | 9 | 4 | 25 | 96.6% | 9 at 70 h (4200 min) |
+| 50 T cells (attack 0.03) | 0 | 0 | 50 | 100% | 0 at 20 h (1200 min) |
+| 25 T cells (attack 0.01) | 110 | 15 | 25 | 58.7% | 21 at 13 h (780 min) |
+| 25 T cells (attack 0.15) | 0 | 0 | 25 | 100% | 0 at 21 h (1260 min) |
+
+The T-cell dose response is clear: at fixed attack rate (0.03 /min), 10 T cells
+reduced the 72 h live tumour burden from 266 to 97 (63.5% reduction), 25 T cells
+to 9 (96.6%), and 50 T cells eradicated the live tumour (100% reduction; the
+lowest count of zero is reached at 20 h). At fixed T-cell number (25), lowering
+the attack rate to 0.01 /min left 110 live tumour cells (58.7% reduction),
+whereas raising it to 0.15 /min eradicated the tumour by 21 h.
+
+The transient minimum in the 10-cell and low-attack arms (19–21 live cells
+around 13 h) is followed by escape/regrowth as the remaining tumour cells
+continue to divide; the 25-cell base arm stays controlled (9 live cells at 70 h),
+and the 50-cell/high-attack arms clear the tumour early. These are discrete,
+finite-size simulations with a deliberately steep damage → apoptosis rule, so
+the exact percentages depend on the chosen attack/damage parameters; the
+qualitative dose–response and the immune-escape window are the teaching points.
+
+![Tumour burden and T-cell dynamics](../assets/tumor-demos/task2_burden_curves.png)
+
+![Final spatial snapshots](../assets/tumor-demos/task2_spatial_snapshots.png)
+
+## Reading the results
+
+* `tumor_live` = tumour cells not flagged dead; `tumor_dead` = apoptotic dead
+  cells before removal; `immune_live` = live T cells.
+* `final_live_ratio_vs_tumor_only` and `tumor_reduction_pct_vs_tumor_only`
+  compare each arm to the tumour-only control at 72 h.
+* `min_tumor_live` / `time_of_min_tumor_live_min` show the lowest burden and
+  whether the tumour later escapes.
+* The spatial figure shows the mechanism: T cells start in the outer ring and
+  migrate into the cluster; grey dead tumour cells appear where attacks succeed.
+* The steep Hill rule makes killing threshold-like. That is useful for a clear
+  demo but it is a qualitative model—if you fit to data, replace it with
+  experimentally motivated damage/killing parameters.
+
+## Try it
+
+* Add T-cell exhaustion: a rule that converts long/stimulated T cells into a
+  non-attacking state, or give T cells a death rate after a delay; compare
+  whether the tumour escapes.
+* Change `attack_damage_rate`, `attack_duration`, or tumour `damage_repair_rate`
+  and see how the dose–response shifts.
+* Replace the uniform T-cell ring with continuous recruitment from a boundary
+  or vessel-like source in `custom_function`.
+
+---
+
+# Task 3 — Drug scheduling at equal cumulative exposure
+
+## Hypothesis
+
+Give the same **total drug exposure** in three different time patterns:
+
+* **continuous:** constant low apoptosis hazard after 6 h;
+* **intermittent bolus:** short high-hazard daily pulses separated by long
+  regrowth windows;
+* **metronomic:** frequent, moderate pulses.
+
+Question: at equal cumulative hazard (AUC = 4.0), how do schedule-dependent
+differences appear in tumour burden, nadir depth, and time to regrowth or
+recovery? Compared with a **no-treatment** control.
+
+## Model set-up
+
+The tumour cell definition is the stock template cell with baseline apoptosis
+`5.31667e-5 /min`. The custom module (`custom.cpp`, mode 3) sets the tumour
+apoptosis rate each phenotype step:
+
+```text
+apoptosis_rate(t) = baseline_apoptosis_rate
+                  + drug_kill_rate  if drug is active at t
+drug active  ⇔  t ≥ drug_start
+                and (t − drug_start) mod drug_interval < drug_duration
+```
+
+For continuous dosing, setting `drug_interval == drug_duration` means active
+whenever `t ≥ drug_start`. All arms start at `drug_start = 360 min` (6 h) and
+run to 7200 min (120 h). `run.py` computes the peak rate for each schedule so
+that
+
+```text
+AUC = ∫ drug_kill_rate(t) dt = 4.0
+```
+
+| Condition | Interval | Duration | Total active time | Peak kill rate (/min) | AUC |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `no_treatment` | 1440 min | 180 min | 0 min | 0 | 0 |
+| `continuous` | 1440 | 1440 | 6840 min | 0.0005848 | 4.0 |
+| `intermittent_bolus` | 1440 | 180 | 900 min | 0.0044444 | 4.0 |
+| `metronomic` | 360 | 120 | 2280 min | 0.0017544 | 4.0 |
+
+Other settings: 2-D domain `[-200, 200]` µm, 20 µm voxels, 25 initial tumour
+cells (spiral disk radius 60 µm), snapshots every 60 min, `random_seed = 12345`.
+Oxygen is a uniform neutral substrate (diffusion 1.0, uptake 0, decay 0) so
+this task isolates scheduling from oxygen gradients; `dt_diffusion = 0.1 min`
+is used for speed since diffusion is uniform. No cell rules are enabled—the
+custom `phenotype_function()` is the only drug code.
+
+## How to run
+
+```bash
+python3 tumor_demos/run_all.py --task 3
+```
+
+Outputs: `results/task3_timeseries.csv`, `results/task3_summary.csv`,
+`task3_schedules.png` (hazard and cumulative exposure), and
+`task3_growth_curves.png` (burden and final live/dead composition).
+
+## Reference results
+
+| Condition | Peak kill rate (/min) | Active time (min) | Final live | Final dead | Nadir (time) | Burden AUC (cells·min) | Regrowth to 2× nadir | Recovery to initial 25 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| no treatment | 0 | 0 | 1509 | 29 | 25 at t = 0 | 2,454,000 | — | — |
+| continuous | 0.000585 | 6840 | 28 | 11 | 21 at 89 h (5340 min) | 194,190 | never | 96 h (5760 min) |
+| intermittent bolus | 0.004444 | 900 | 8 | 0 | 4 at 57 h (3420 min) | 78,270 | 75 h (4500 min) | never |
+| metronomic | 0.001754 | 2280 | 18 | 1 | 13 at 38 h (2280 min) | 131,190 | never | never |
+
+All treated arms received the same cumulative exposure (AUC = 4.0) and were
+compared with an untreated control that grew from 25 to 1509 live tumour cells
+in 120 h. Every treated schedule strongly suppressed the tumour, but their
+trajectories differed:
+
+* **Intermittent bolus** produced the deepest nadir (4 live cells at 57 h) and
+  a clear regrowth phase: live cells reached 2× the nadir at 75 h. It ended
+  with the lowest final live burden (8 cells) and no dead cells left in this
+  snapshot. The large pulses (peak hazard 0.00444 /min) rapidly reduce the
+  population during each 180 min on-window, while long off-windows allow
+  partial regrowth.
+* **Continuous** dosing applied the smallest hazard (0.000585 /min) for the
+  whole 6840 min treatment window. Burden declined slowly to a nadir of 21
+  cells at 89 h, then crept back to 25 at 96 h and 28 at 120 h (no 2× regrowth
+  was reached). The smooth hazard gives a much flatter trajectory than the
+  daily pulses.
+* **Metronomic** dosing (19 pulses of 120 min every 360 min) reached a nadir
+  of 13 cells earlier (38 h) and ended with 18 live and 1 dead cell; it stayed
+  below 2× nadir and below the initial count without a pronounced escape.
+* **Equal AUC ≠ identical outcome.** All treated arms have the same integrated
+  hazard, but timing, crowding and stochastic cell death make the trajectories
+  and final burdens different in this finite-size demo. In particular,
+  intermittent dosing shows the classic *deep nadir → regrowth* signature,
+  while continuous dosing gives the smoothest suppression. These differences
+  are model-specific (density-dependent growth, discrete cells, a single
+  schedule choice) and should not be read as a clinical ranking.
+
+![Dosing schedules and cumulative exposure](../assets/tumor-demos/task3_schedules.png)
+
+![Tumour burden and final composition](../assets/tumor-demos/task3_growth_curves.png)
+
+## Reading the metrics
+
+| Column | Meaning |
+| --- | --- |
+| `peak_kill_rate_per_min` | Extra apoptosis hazard while drug is on |
+| `total_active_time_min` | Total minutes drug is on in `[drug_start, max_time]` |
+| `cumulative_exposure_auc` | `peak_kill_rate × total_active_time` (4.0 for every treated arm) |
+| `final_live`, `final_dead`, `final_total` | Tumour composition at 120 h |
+| `nadir_live`, `time_of_nadir_min` | Minimum live count and when it occurs |
+| `live_tumor_auc_cells_min` | Time-integrated live burden (trapezoid rule) |
+| `regrowth_time_min` | First post-nadir time live cells reach `2 × max(nadir, 1)`; `NaN` if never |
+| `recovery_to_initial_time_min` | First post-nadir time live cells reach the initial 25; `NaN` if never |
+
+## Try it
+
+* Change `AUC` in `run.py` (for example to 2, 6, or 8). At lower exposure,
+  intermittent arms may escape during off-periods; at higher exposure,
+  continuous dosing may eradicate the tumour.
+* Add a resistant subpopulation: define a second tumour cell type with a lower
+  `drug_kill_rate` in its custom data and switch the schedule—does intermittent
+  dosing accelerate resistance?
+* Replace the direct hazard with a drug concentration field (diffusion, decay,
+  uptake) plus a cell rule, which adds a pharmacokinetic layer to the same
+  scheduling question.
+
+---
+
 # For AI agents
 
 This tutorial is designed to be read by an AI agent as well as by a human.
@@ -269,7 +749,9 @@ This tutorial is designed to be read by an AI agent as well as by a human.
 | Copy button on code blocks | Copies the exact command or script |
 
 Each page is also served as raw Markdown next to its HTML (`index.md`, `install/index.md`,
-`run/index.md`, `growth-curve/index.md`, `for-ai/index.md`, `credits/index.md`).
+`run/index.md`, `growth-curve/index.md`, `tumor-demos/index.md`,
+`tumor-demos/spatial-growth/index.md`, `tumor-demos/immune/index.md`,
+`tumor-demos/drug-scheduling/index.md`, `for-ai/index.md`, `credits/index.md`).
 
 To pull the whole tutorial into an agent session:
 
@@ -312,6 +794,23 @@ Constraint: do NOT edit config/PhysiCell_settings.xml or any model setting.
 Reference environment: macOS 20-core x86_64, Homebrew GCC 15.2.0, pcdl 4.0.5,
 matplotlib 3.9.2; ./project wall time approx. 2 min 33 s; pcdl load approx. 30 s.
 ```
+
+## Tumor simulation demos
+
+The repository also contains three auto-driven demos under `tumor_demos/`:
+2-D vs 3-D spatial growth with oxygen (Task 1), tumour + attacking T cells
+(Task 2), and drug scheduling at equal cumulative exposure (Task 3). Each has a
+base XML config, `run.py`, `analyze.py`, and committed CSVs/figures. Run them
+from the repository root with:
+
+```bash
+python3 -m pip install -r tumor_demos/requirements.txt
+python3 tumor_demos/run_all.py            # or --task 1 / 2 / 3
+```
+
+Read `tumor_demos/<task>/README.md` or the site pages under `tumor-demos/` for
+hypotheses, parameter tables, generated results, and the mapping between XML
+settings, cell rules, and the shared `custom.cpp` module.
 
 ## Using this site responsibly as an agent
 

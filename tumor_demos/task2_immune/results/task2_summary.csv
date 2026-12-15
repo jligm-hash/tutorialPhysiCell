@@ -1,0 +1,7 @@
+condition,label,final_time_min,final_tumor_live,final_tumor_dead,final_tumor_total,final_immune_live,min_tumor_live,time_of_min_tumor_live_min,final_live_ratio_vs_tumor_only,tumor_reduction_pct_vs_tumor_only
+tumor_only,tumour only,4320.0,266,0,266,0,25,0.0,1.0,0.0
+immune_n10,10 T cells,4320.0,97,9,106,10,19,780.0,0.3647,63.53
+immune_n25,25 T cells,4320.0,9,4,13,25,9,4200.0,0.0338,96.62
+immune_n50,50 T cells,4320.0,0,0,0,50,0,1200.0,0.0,100.0
+immune_n25_low_attack,"25 T, attack 0.01",4320.0,110,15,125,25,21,780.0,0.4135,58.65
+immune_n25_high_attack,"25 T, attack 0.15",4320.0,0,0,0,25,0,1260.0,0.0,100.0

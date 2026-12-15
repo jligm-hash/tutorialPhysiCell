@@ -19,6 +19,21 @@ It is written for two kinds of readers:
 | 2 | [Build and run](run.md) | `./project` simulates 5 days → 291 cells |
 | 3 | [Plot the growth curve](growth-curve.md) | `growth-curve.png` drawn from `output/` |
 
+## Going further: three tumor simulation demos
+
+Once the default growth curve works, the [tumor simulation demos](tumor-demos/index.md)
+show how to turn a hypothesis into parameters, run sweeps, and analyse results:
+
+| Task | Question | Comparison |
+| --- | --- | --- |
+| [Task 1 — Spatial growth](tumor-demos/spatial-growth.md) | How do 2-D vs 3-D geometry and oxygen transport shape growth and morphology? | 2-D monolayer vs 3-D spheroid |
+| [Task 2 — Tumour + immune](tumor-demos/immune.md) | How do T-cell number and attack rate affect tumour control? | Tumour only vs 10/25/50 T cells; low/base/high attack |
+| [Task 3 — Drug scheduling](tumor-demos/drug-scheduling.md) | At equal total exposure, does dosing schedule matter? | Continuous vs daily bolus vs metronomic (same AUC) |
+
+All demo code, configs, summaries and figures live in
+[`tumor_demos/`](https://github.com/jligm-hash/tutorialPhysiCell/tree/main/tumor_demos)
+in the repository.
+
 ## Before you start
 
 - macOS, Linux, or Windows with WSL2, a terminal, and about 1 GB of free disk space

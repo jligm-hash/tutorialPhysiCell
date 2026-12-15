@@ -1,0 +1,8 @@
+// Cell Behavior Hypothesis Grammar (CBHG) rule for Task 2
+// Cell type, signal, direction, behavior, max response value, half-max, Hill power, applies to dead?
+//
+// T cells attack adjacent tumour cells and increase their damage signal.
+// This steep Hill rule converts damage >= ~30 into an apoptosis death rate
+// that is essentially instantaneous (max response 9e9 /min), matching the
+// rule pattern used in PhysiCell's bundled immune_function sample project.
+tumor cell,damage,increases,apoptosis,9e9,30,100,0
