@@ -107,3 +107,22 @@ geometry but also the effective cell density seen by the substrate solver.
   size/time scaling.
 * Note: 3-D diffusion with an 8000-voxel mesh is noticeably slower than 2-D;
   keep 3-D runs modest when experimenting.
+
+## References and AI assistance
+
+- A Ghaffarizadeh, R Heiland, SH Friedman, SM Mumenthaler, P Macklin,
+  *PhysiCell: an Open Source Physics-Based Cell Simulator for Multicellular
+  Systems*, PLoS Comput Biol 14(2): e1005991, 2018,
+  DOI: [10.1371/journal.pcbi.1005991](https://doi.org/10.1371/journal.pcbi.1005991)
+  (this demo uses PhysiCell 1.14.2).
+- A Ghaffarizadeh, SH Friedman, P Macklin, *BioFVM: an efficient parallelized
+  diffusive transport solver for 3-D biological simulations*, Bioinformatics
+  32(8): 1256–1258, 2016,
+  DOI: [10.1093/bioinformatics/btv730](https://doi.org/10.1093/bioinformatics/btv730)
+  — the substrate solver used for the oxygen field.
+- Full citation and licence list:
+  [`tutorial/docs/credits.md`](../../tutorial/docs/credits.md).
+
+This write-up was drafted with assistance from OpenAI's GPT (ChatGPT) and
+reviewed by the repository author; the configurations, figures and numbers come
+from runs in this repository.

@@ -34,6 +34,12 @@ under `licenses/` (in the unpacked tree: `~/src/PhysiCell/licenses/`).
 | pugixml (XML parser, `BioFVM/pugixml.*`) | MIT | `licenses/pugixml.txt` |
 | MaBoSS (used by the PhysiBoSS add-on) | BSD 3-Clause | `licenses/MaBoSS.txt` |
 
+## PhysiCell project resources — training and citing
+
+- Project website: <http://physicell.org>
+- How to cite PhysiCell: <https://physicell.org/Citing_PhysiCell.html>
+- Training material: <https://physicell.org/Training.html>
+
 ## Workshop setup material — MIT
 
 - [github.com/physicell-training/ws2023](https://github.com/physicell-training/ws2023),
@@ -46,6 +52,14 @@ under `licenses/` (in the unpacked tree: `~/src/PhysiCell/licenses/`).
 - [github.com/elmbeech/physicelldataloader](https://github.com/elmbeech/physicelldataloader)
   by Elmar Bucher and contributors; PyPI package `pcdl` (used here: 4.0.5,
   `License-Expression: BSD-3-Clause` in the wheel metadata).
+- **Citation** (from the project's `README`):
+
+    > E Bucher, P Wall, H Rocha, F Kurtoglu, J Eng, A Sundus, J Metzcar, R Arroya,
+    > R Heiland, and P Macklin, elmbeech/physicelldataloader: pcdl
+    > platform-independent, pip-installable interface to load PhysiCell
+    > agent-based modeling framework output into python3, Zenodo, 2023.
+    > DOI: [10.5281/zenodo.8176399](https://doi.org/10.5281/zenodo.8176399)
+
 - Python dependencies installed alongside it: pandas (BSD 3-Clause), NumPy
   (BSD 3-Clause), matplotlib (Matplotlib License, PSF-based).
 
@@ -56,6 +70,24 @@ under `licenses/` (in the unpacked tree: `~/src/PhysiCell/licenses/`).
 - **GNU GCC** (Homebrew `gcc`) — GPL-3.0 with the GCC Runtime Library Exception — <https://gcc.gnu.org/onlinedocs/libstdc++/manual/license.html>
 - **ImageMagick** (optional, `make jpeg`/`make gif`) — ImageMagick License (Apache-2.0 based) — <https://imagemagick.org/script/license.php>
 - **FFmpeg** (optional, `make movie`) — LGPL-2.1+ / GPL-2.0+ depending on build — <https://ffmpeg.org/legal.html>
+
+## Citing this tutorial
+
+If you reference the tutorial itself, link the repository and the published
+site, and note which PhysiCell version you used:
+
+- Repository: <https://github.com/jligm-hash/tutorialPhysiCell>
+- Tutorial site: <https://jligm-hash.github.io/tutorialPhysiCell/>
+- PhysiCell version used here: **1.14.2**
+
+## AI-assisted writing
+
+Parts of this tutorial — including the README files, the page text and the
+tumor-demo write-ups — were drafted with assistance from OpenAI's GPT (ChatGPT)
+and reviewed and edited by the repository author. All commands, code, simulation
+outputs and figures were generated and checked by running them locally. The
+AI-assisted text is intended to explain and point to the cited primary sources,
+not to replace them.
 
 ## Tutorial content
 

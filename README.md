@@ -78,3 +78,45 @@ and reference results; raw simulation output is written to
 `tumor_demos/<task>/results/runs/` (gitignored) and summary CSVs/figures to
 `tumor_demos/<task>/results/`. See the published walkthrough at
 <https://jligm-hash.github.io/tutorialPhysiCell/tumor-demos/>.
+
+## Citations
+
+This repository uses PhysiCell 1.14.2 and its tutorial/tooling resources. If you
+use PhysiCell or results produced with it, cite the original work:
+
+1. **PhysiCell** — A Ghaffarizadeh, R Heiland, SH Friedman, SM Mumenthaler,
+   P Macklin. *PhysiCell: an Open Source Physics-Based Cell Simulator for
+   Multicellular Systems.* PLoS Comput Biol 14(2): e1005991, 2018.
+   DOI: [10.1371/journal.pcbi.1005991](https://doi.org/10.1371/journal.pcbi.1005991).
+   Version 1.14.2: <https://github.com/MathCancer/PhysiCell/releases/tag/1.14.2>;
+   project website: <http://physicell.org>.
+2. **BioFVM** (diffusive transport solver bundled with PhysiCell) —
+   A Ghaffarizadeh, SH Friedman, P Macklin. *BioFVM: an efficient parallelized
+   diffusive transport solver for 3-D biological simulations.* Bioinformatics
+   32(8): 1256–1258, 2016.
+   DOI: [10.1093/bioinformatics/btv730](https://doi.org/10.1093/bioinformatics/btv730).
+3. **PhysiCell Data Loader (`pcdl`)** — E Bucher et al. *pcdl:
+   platform-independent, pip-installable interface to load PhysiCell output into
+   python3.* Zenodo, 2023.
+   DOI: [10.5281/zenodo.8176399](https://doi.org/10.5281/zenodo.8176399);
+   source: <https://github.com/elmbeech/physicelldataloader>.
+4. **PhysiCell training and citing guidance** — project site:
+   <http://physicell.org>; training:
+   <https://physicell.org/Training.html>; how to cite:
+   <https://physicell.org/Citing_PhysiCell.html>. The installation procedure
+   follows the `physicell-training/ws2023` setup guide:
+   <https://github.com/physicell-training/ws2023/tree/main/setup>.
+
+Full citation wording, version numbers and licence texts for all upstream
+projects and tools are collected in
+[`tutorial/docs/credits.md`](tutorial/docs/credits.md) (published at
+<https://jligm-hash.github.io/tutorialPhysiCell/credits/>).
+
+## AI-assisted writing
+
+Parts of the documentation in this repository — these README files, the
+tutorial pages, and the tumor-demo write-ups — were drafted with assistance from
+OpenAI's GPT (ChatGPT) and reviewed and edited by the repository author. All
+code, configurations, simulations, figures and numerical results were generated
+and checked by running the models in this repository. AI-assisted text is not a
+substitute for the cited primary sources.

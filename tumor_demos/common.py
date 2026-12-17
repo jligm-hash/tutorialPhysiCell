@@ -46,7 +46,11 @@ def _ensure_symlink(target: Path, link: Path) -> None:
 def _select_compiler() -> str:
     if os.environ.get("PHYSICELL_CPP"):
         return os.environ["PHYSICELL_CPP"]
-    for candidate in ("g++-15-physicell", "/Users/jiabao/.local/bin/g++-15-physicell"):
+    candidates = (
+        "g++-15-physicell",
+        str(Path.home() / ".local" / "bin" / "g++-15-physicell"),
+    )
+    for candidate in candidates:
         if shutil.which(candidate) or Path(candidate).exists():
             return candidate
     return "g++"

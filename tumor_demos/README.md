@@ -121,3 +121,23 @@ comparison, choose which parameters encode it, change them in the XML for a
 stable base condition, and use a run script to generate a small sweep (as
 `run.py` does). See the tutorial pages under `tutorial/docs/tumor-demos/` for a
 step-by-step walkthrough.
+
+## Citations and AI assistance
+
+The demos run on **PhysiCell 1.14.2**. Cite PhysiCell and BioFVM when publishing
+results produced with them:
+
+- A Ghaffarizadeh, R Heiland, SH Friedman, SM Mumenthaler, P Macklin,
+  *PhysiCell: an Open Source Physics-Based Cell Simulator for Multicellular
+  Systems*, PLoS Comput Biol 14(2): e1005991, 2018,
+  DOI: [10.1371/journal.pcbi.1005991](https://doi.org/10.1371/journal.pcbi.1005991).
+- A Ghaffarizadeh, SH Friedman, P Macklin, *BioFVM: an efficient parallelized
+  diffusive transport solver for 3-D biological simulations*, Bioinformatics
+  32(8): 1256–1258, 2016,
+  DOI: [10.1093/bioinformatics/btv730](https://doi.org/10.1093/bioinformatics/btv730).
+
+See [`tutorial/docs/credits.md`](../tutorial/docs/credits.md) for the other
+upstream resources and licences. These demo write-ups and their analyses were
+drafted with assistance from OpenAI's GPT (ChatGPT) and reviewed by the
+repository author; all simulations, figures and numbers were produced by running
+the code in this repository.

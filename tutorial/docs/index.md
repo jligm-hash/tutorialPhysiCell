@@ -48,5 +48,11 @@ in the repository.
 ## Acknowledgements
 
 PhysiCell is developed by Paul Macklin and the PhysiCell Project and is released under
-the BSD 3-Clause License. Citations and licence texts for every upstream project and tool
-used here are listed in [Citations & licences](credits.md).
+the BSD 3-Clause License. The tutorial also builds on BioFVM, the PhysiCell workshop
+setup guide, and the PhysiCell Data Loader (`pcdl`); citations and licence texts for
+every upstream project and tool used here are listed in
+[Citations & licences](credits.md).
+
+Parts of this tutorial's text and the companion README files were drafted with
+assistance from OpenAI's GPT (ChatGPT) and reviewed and edited by the repository
+author. All commands, code and results were verified by running them locally.
